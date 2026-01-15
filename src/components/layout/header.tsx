@@ -6,7 +6,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { Logo } from './logo';
 import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { PanelLeft, ClipboardList } from 'lucide-react';
 import { ActivationDialog } from '../activation-dialog';
 import { NavContent } from './nav-content';
@@ -99,6 +99,7 @@ export function Header() {
                 <PanelLeft className="h-6 w-6" />
               </Button>
               <SheetContent side="left" className="w-[280px] p-0 bg-card">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
                 <NavContent onLinkClick={() => setIsSheetOpen(false)} />
               </SheetContent>
             </Sheet>
