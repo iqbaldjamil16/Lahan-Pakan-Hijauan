@@ -70,13 +70,13 @@ export default function InputDataPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <h1 className="text-3xl font-bold mb-6 font-headline">Input Data Pasien</h1>
+      <h1 className="text-3xl font-bold mb-6 font-headline">Input Data Vaksin Rabies</h1>
       <div className="grid md:grid-cols-2 gap-8">
         <Card>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <CardHeader>
-                <CardTitle>Patient &amp; Medication Details</CardTitle>
+                <CardTitle>Patient & Medication Details</CardTitle>
                 <CardDescription>Fill in the form to record new patient case data.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
