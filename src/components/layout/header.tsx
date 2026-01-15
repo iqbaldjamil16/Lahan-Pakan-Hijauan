@@ -89,7 +89,7 @@ export function Header() {
                 aria-label="Toggle menu"
                 variant="ghost"
                 size="icon"
-                className="bg-accent/80 text-accent-foreground hover:bg-accent"
+                className="bg-yellow-400 text-black hover:bg-yellow-500"
                 onMouseDown={handleButtonPress}
                 onMouseUp={handleButtonRelease}
                 onTouchStart={handleButtonPress}
