@@ -6,11 +6,11 @@ export function Logo() {
     <Link
       href="/"
       className="flex items-center gap-2"
-      aria-label="CareLog home page"
+      aria-label="PKH Mateng home page"
     >
       <Stethoscope className="h-6 w-6 text-primary" />
       <span className="font-headline text-xl font-bold tracking-tight text-foreground">
-        CareLog
+        PKH Mateng
       </span>
     </Link>
   );

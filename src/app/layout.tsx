@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
 
 export const metadata: Metadata = {
-  title: 'CareLog',
+  title: 'PKH Mateng',
   description: 'An application for managing patient medication and case notes.',
 };
 
