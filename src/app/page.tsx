@@ -70,7 +70,11 @@ export default function InputDataPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <h1 className="text-3xl font-bold mb-6 font-headline">Input Data Vaksin Rabies</h1>
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="text-3xl font-bold font-headline">Input Data Vaksin Rabies</CardTitle>
+        </CardHeader>
+      </Card>
       <div className="grid md:grid-cols-2 gap-8">
         <Card>
           <Form {...form}>
