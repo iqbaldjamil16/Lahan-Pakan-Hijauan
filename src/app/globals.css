@@ -6,9 +6,9 @@
   :root {
     --background: 145 30% 94%;
     --foreground: 215 28% 17%;
-    --card: 145 25% 96%;
+    --card: 0 0% 100%;
     --card-foreground: 215 28% 17%;
-    --popover: 145 25% 96%;
+    --popover: 0 0% 100%;
     --popover-foreground: 215 28% 17%;
     --primary: 210 33% 60%;
     --primary-foreground: 210 40% 98%;
