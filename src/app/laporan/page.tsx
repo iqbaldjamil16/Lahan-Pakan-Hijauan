@@ -127,7 +127,6 @@ export default function LaporanPage() {
       {/* Top Filter & Download Section */}
       <Card className="border-none shadow-sm bg-muted/30">
         <CardContent className="p-6 space-y-6">
-          <p className="text-sm text-muted-foreground">Pilih filter untuk mengunduh data laporan dan foto pelayanan</p>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div className="md:col-span-4 space-y-2">
               <label className="text-sm font-medium">Filter Puskeswan</label>
