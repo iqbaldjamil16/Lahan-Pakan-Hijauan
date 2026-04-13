@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -58,6 +57,7 @@ import {
   pangaleOfficerList, 
   tobadakOfficerList,
 } from "@/lib/definitions";
+import { FloatingBackButton } from "@/components/ui/floating-back-button";
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -202,7 +202,7 @@ export default function LaporanPage() {
   ].filter((v, i, a) => a.indexOf(v) === i && v !== "Lainnya"), []);
 
   return (
-    <div className="container mx-auto py-6 px-4 space-y-6 animate-in fade-in duration-500">
+    <div className="container mx-auto py-6 px-4 space-y-6 animate-in fade-in duration-500 relative min-h-screen">
       <Card className="border-none shadow-sm bg-white overflow-hidden">
         <CardHeader className="p-6 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 text-center md:text-left bg-gradient-to-r from-white to-slate-50">
           <div className="flex items-center gap-4 w-full md:w-auto">
@@ -564,6 +564,8 @@ export default function LaporanPage() {
           </TabsContent>
         </Tabs>
       </Card>
+
+      <FloatingBackButton href="/" />
     </div>
   );
 }
