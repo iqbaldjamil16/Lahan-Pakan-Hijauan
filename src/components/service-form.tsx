@@ -1,24 +1,19 @@
-
 "use client";
 
 import { useTransition, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { doc, updateDoc, addDoc, collection, Timestamp } from 'firebase/firestore';
 
 import { cn } from "@/lib/utils";
 import { serviceSchema, type HealthcareService } from "@/lib/types";
 import { 
-  medicineData, 
-  medicineTypes, 
-  type MedicineType, 
   livestockTypes, 
   puskeswanList, 
   treatmentTypes, 
-  dosageUnits, 
   karossaDesaList, 
   budongBudongDesaList, 
   pangaleDesaList, 
@@ -51,7 +46,6 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Label } from "@/components/ui/label";
 import { useFirebase } from "@/firebase";
 
 export function ServiceForm({ initialData }: { initialData?: HealthcareService }) {
@@ -60,6 +54,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
   const { firestore } = useFirebase();
   const router = useRouter();
   const isEditMode = !!initialData;
+  
   const [showManualTreatmentType, setShowManualTreatmentType] = useState(
     initialData ? !treatmentTypes.includes(initialData.treatmentType) : false
   );
@@ -88,17 +83,10 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
       clinicalSymptoms: "",
       diagnosis: "",
       treatmentType: "",
-      treatments: [{ medicineType: "", medicineName: "", dosageValue: 0, dosageUnit: "ml" }],
     },
-  });
-  
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "treatments",
   });
 
   const watchedPuskeswan = form.watch("puskeswan");
-  const watchedTreatments = form.watch("treatments");
 
   const officerListMap: Record<string, string[]> = {
     'Puskeswan Budong-Budong': budongBudongOfficerList,
@@ -124,7 +112,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
   const desaList = desaListMap[watchedPuskeswan] || [];
   const isDesaSelection = desaList.length > 0;
   
-  const watchedOwnerAddress = form.watch('ownerAddress');
   const [showManualOwnerAddress, setShowManualOwnerAddress] = useState(
     initialData ? isDesaSelection && !desaList.includes(initialData.ownerAddress) : false
   );
@@ -557,188 +544,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                     </FormItem>
                   )}
                 />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="space-y-4">
-                  <div className="flex flex-row items-center justify-between gap-2">
-                    <Label>Pengobatan</Label>
-                    <Button
-                      type="button"
-                      variant="default"
-                      size="sm"
-                      className="bg-accent text-accent-foreground hover:bg-accent/90"
-                      onClick={() => append({ medicineType: "", medicineName: "", dosageValue: 0, dosageUnit: "ml" }, { shouldFocus: false })}
-                    >
-                      <PlusCircle className="mr-2 h-4 w-4" />
-                      Tambah
-                    </Button>
-                  </div>
-
-                  {fields.map((item, index) => {
-                    const selectedMedicineType = watchedTreatments?.[index]?.medicineType as MedicineType;
-                    const medicineNameValue = form.watch(`treatments.${index}.medicineName`);
-                    const isManualMedicineName = medicineNameValue === 'Lainnya';
-                    const dosageUnitValue = form.watch(`treatments.${index}.dosageUnit`);
-                    const isManualDosageUnit = dosageUnitValue === 'Lainnya';
-
-                    const isMedicineTypeLainnya = selectedMedicineType === 'Lainnya';
-
-                    return (
-                      <Card key={item.id} className="relative p-4 bg-card">
-                         {fields.length > 1 && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="absolute -top-1 -right-1 h-6 w-6"
-                                onClick={() => remove(index)}
-                            >
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                        )}
-                        <div className="space-y-4">
-                          <FormField
-                            control={form.control}
-                            name={`treatments.${index}.medicineType`}
-                            render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Jenis Obat</FormLabel>
-                                <Select
-                                onValueChange={(value) => {
-                                    field.onChange(value);
-                                    form.setValue(`treatments.${index}.medicineName`, '');
-                                }}
-                                defaultValue={field.value}
-                                >
-                                <FormControl>
-                                    <SelectTrigger>
-                                    <SelectValue placeholder="Pilih Jenis" />
-                                    </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {medicineTypes.map((type) => (
-                                    <SelectItem key={type} value={type}>{type}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                            )}
-                          />
-                           <FormField
-                            control={form.control}
-                            name={`treatments.${index}.medicineName`}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Nama Obat</FormLabel>
-                                {isMedicineTypeLainnya || isManualMedicineName ? (
-                                   <FormControl>
-                                      <Input
-                                        placeholder="Masukkan nama obat"
-                                        {...field}
-                                        value={field.value === 'Lainnya' ? '' : field.value}
-                                        onChange={(e) => field.onChange(e.target.value)}
-                                      />
-                                    </FormControl>
-                                ) : (
-                                  <Select
-                                    onValueChange={(value) => {
-                                      field.onChange(value);
-                                    }}
-                                    value={field.value}
-                                    disabled={!selectedMedicineType}
-                                  >
-                                    <FormControl>
-                                      <SelectTrigger>
-                                        <SelectValue placeholder="Pilih Obat" />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      {selectedMedicineType && medicineData[selectedMedicineType] ? (
-                                        medicineData[selectedMedicineType].map((drug) => (
-                                          <SelectItem key={drug} value={drug}>
-                                            {drug}
-                                          </SelectItem>
-                                        ))
-                                      ) : (
-                                        <SelectItem value="-" disabled>
-                                          Pilih jenis dahulu
-                                        </SelectItem>
-                                      )}
-                                    </SelectContent>
-                                  </Select>
-                                )}
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <div className="space-y-2">
-                            <FormLabel>Dosis <span className="italic font-normal text-muted-foreground text-xs">(Isi Total Dosis Jika Lebih Dari 1 Ekor)</span></FormLabel>
-                            <div className="grid grid-cols-2 gap-2">
-                              <FormField
-                                  control={form.control}
-                                  name={`treatments.${index}.dosageValue`}
-                                  render={({ field }) => (
-                                  <FormItem>
-                                      <FormControl>
-                                        <Input type="number" placeholder="Jumlah" {...field} onChange={e => field.onChange(e.target.value === '' ? '' : Number(e.target.value))} />
-                                      </FormControl>
-                                      <FormMessage />
-                                  </FormItem>
-                                  )}
-                              />
-                               <FormField
-                                control={form.control}
-                                name={`treatments.${index}.dosageUnit`}
-                                render={({ field }) => (
-                                  <FormItem>
-                                    {isManualDosageUnit ? (
-                                       <FormControl>
-                                          <Input
-                                            placeholder="Satuan"
-                                            {...field}
-                                            value={field.value === 'Lainnya' ? '' : field.value}
-                                            onChange={(e) => field.onChange(e.target.value)}
-                                          />
-                                        </FormControl>
-                                    ) : (
-                                      <Select
-                                        onValueChange={(value) => {
-                                          if (value === 'Lainnya') {
-                                            field.onChange('Lainnya');
-                                          } else {
-                                            field.onChange(value);
-                                          }
-                                        }}
-                                        value={field.value}
-                                      >
-                                        <FormControl>
-                                          <SelectTrigger>
-                                            <SelectValue placeholder="Satuan" />
-                                          </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                          {dosageUnits.map((unit) => (
-                                            <SelectItem key={unit} value={unit}>
-                                              {unit}
-                                            </SelectItem>
-                                          ))}
-                                        </SelectContent>
-                                      </Select>
-                                    )}
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </Card>
-                    )
-                  })}
-                </div>
               </CardContent>
             </Card>
           </div>

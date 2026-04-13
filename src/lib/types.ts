@@ -1,15 +1,5 @@
 import { z } from 'zod';
-import { medicineTypes, livestockTypes, puskeswanList, treatmentTypes, dosageUnits, karossaDesaList, budongBudongDesaList, pangaleDesaList, tobadakDesaList, topoyoDesaList, budongBudongOfficerList, karossaOfficerList, pangaleOfficerList, tobadakOfficerList, topoyoOfficerList } from './definitions';
-
-const allDesa = [...new Set([...karossaDesaList, ...budongBudongDesaList, ...pangaleDesaList, ...tobadakDesaList, ...topoyoDesaList, 'Lainnya'])];
-const allOfficers = [...new Set([...budongBudongOfficerList, ...karossaOfficerList, ...pangaleOfficerList, ...tobadakOfficerList, ...topoyoOfficerList, 'Lainnya'])];
-
-export const treatmentSchema = z.object({
-    medicineType: z.string().min(1, "Jenis obat harus dipilih"),
-    medicineName: z.string().min(1, "Nama obat harus diisi"),
-    dosageValue: z.number().min(0, "Dosis harus angka positif"),
-    dosageUnit: z.string().min(1, "Satuan dosis harus diisi"),
-});
+import { puskeswanList } from './definitions';
 
 export const serviceSchema = z.object({
   id: z.string().optional(),
@@ -29,8 +19,6 @@ export const serviceSchema = z.object({
   clinicalSymptoms: z.string().min(1, "Gejala klinis harus diisi."),
   diagnosis: z.string().min(1, "Diagnosa harus diisi."),
   treatmentType: z.string().min(1, "Jenis penanganan harus diisi."),
-  treatments: z.array(treatmentSchema).min(1, "Minimal satu pengobatan harus ditambahkan."),
 });
 
 export type HealthcareService = z.infer<typeof serviceSchema>;
-export type Treatment = z.infer<typeof treatmentSchema>;
