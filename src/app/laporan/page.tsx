@@ -15,7 +15,6 @@ import {
   ChevronDown,
   MapPin,
   Calendar,
-  Database,
   FileText
 } from "lucide-react";
 import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp } from 'firebase/firestore';
@@ -78,7 +77,6 @@ export default function LaporanPage() {
   const [filterOfficer, setFilterOfficer] = useState("all");
   const [filterMonth, setFilterMonth] = useState(format(new Date(), "MMMM"));
   const [filterYear, setFilterYear] = useState(format(new Date(), "yyyy"));
-  const [isSeeding, setIsSeeding] = useState(false);
 
   const servicesQuery = useMemo(() => {
     if (!firestore) return null;
@@ -124,92 +122,6 @@ export default function LaporanPage() {
     }
   };
 
-  const handleSeedData = async () => {
-    if (!firestore) return;
-    setIsSeeding(true);
-    try {
-      const now = new Date();
-      const start = startOfMonth(now);
-      
-      const mockData = [
-        {
-          ownerName: "H. Abdullah",
-          ownerAddress: "Desa Karossa",
-          puskeswan: "Puskeswan Karossa",
-          officerName: karossaOfficerList[0],
-          livestockType: "Rumput Gajah",
-          livestockCount: 5,
-          livestockType2: "Tanaman Jagung",
-          livestockCount2: 150,
-          date: addDays(start, 2),
-          photoUrl: "https://picsum.photos/seed/101/600/400"
-        },
-        {
-          ownerName: "Bpk. Syarifuddin",
-          ownerAddress: "Desa Topoyo",
-          puskeswan: "Puskeswan Topoyo",
-          officerName: topoyoOfficerList[0],
-          livestockType: "Rumput Odot",
-          livestockCount: 3,
-          livestockType2: "Tanaman Ubi Kayu",
-          livestockCount2: 200,
-          date: addDays(start, 5),
-          photoUrl: "https://picsum.photos/seed/102/600/400"
-        },
-        {
-          ownerName: "Ibu Fatimah",
-          ownerAddress: "Desa Babana",
-          puskeswan: "Puskeswan Budong-Budong",
-          officerName: budongBudongOfficerList[1],
-          livestockType: "Rumput Setaria",
-          livestockCount: 2,
-          livestockType2: "Limbah Kedelai",
-          livestockCount2: 50,
-          date: addDays(start, 8),
-          photoUrl: "https://picsum.photos/seed/103/600/400"
-        },
-        {
-          ownerName: "Wayan Sudarta",
-          ownerAddress: "Desa Tobadak",
-          puskeswan: "Puskeswan Tobadak",
-          officerName: tobadakOfficerList[0],
-          livestockType: "Rumput Gajah",
-          livestockCount: 10,
-          livestockType2: "Tanaman Jagung",
-          livestockCount2: 300,
-          date: addDays(start, 12),
-          photoUrl: "https://picsum.photos/seed/104/600/400"
-        },
-        {
-          ownerName: "Andi Ahmad",
-          ownerAddress: "Desa Pangale",
-          puskeswan: "Puskeswan Pangale",
-          officerName: pangaleOfficerList[0],
-          livestockType: "Rumput Raja",
-          livestockCount: 4,
-          livestockType2: "Tanaman Ubi Jalar",
-          livestockCount2: 80,
-          date: addDays(start, 15),
-          photoUrl: "https://picsum.photos/seed/105/600/400"
-        }
-      ];
-
-      for (const item of mockData) {
-        await addDoc(collection(firestore, 'healthcareServices'), {
-          ...item,
-          date: Timestamp.fromDate(item.date)
-        });
-      }
-
-      toast({ title: "Sukses", description: "5 Data contoh berhasil ditambahkan." });
-    } catch (error) {
-      console.error(error);
-      toast({ variant: "destructive", title: "Gagal", description: "Gagal menambahkan data contoh." });
-    } finally {
-      setIsSeeding(false);
-    }
-  };
-
   const statsData = useMemo(() => {
     const counts: Record<string, number> = {};
     filteredServices.forEach(s => {
@@ -239,16 +151,6 @@ export default function LaporanPage() {
             <CardTitle className="text-2xl font-bold font-headline">Data Lahan Pakan Hijauan</CardTitle>
             <CardDescription>Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
           </div>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="flex gap-2 bg-slate-50 hover:bg-slate-100"
-            onClick={handleSeedData}
-            disabled={isSeeding}
-          >
-            {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
-            Tambah Data Contoh
-          </Button>
         </CardHeader>
       </Card>
 
