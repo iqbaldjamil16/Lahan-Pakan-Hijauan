@@ -48,6 +48,9 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
   const [showManualLivestockType, setShowManualLivestockType] = useState(
     initialData ? !livestockTypes.includes(initialData.livestockType) : false
   );
+  const [showManualLivestockType2, setShowManualLivestockType2] = useState(
+    initialData?.livestockType2 ? !livestockTypes.includes(initialData.livestockType2) : false
+  );
 
   const form = useForm<HealthcareService>({
     resolver: zodResolver(serviceSchema),
@@ -62,6 +65,8 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
       ownerAddress: "",
       livestockType: "",
       livestockCount: 1,
+      livestockType2: "",
+      livestockCount2: 0,
       clinicalSymptoms: "",
       diagnosis: "",
       treatmentType: "",
@@ -388,6 +393,66 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                         render={({ field }) => (
                         <FormItem>
                             <FormLabel>Luas Lahan Pakan</FormLabel>
+                            <FormControl>
+                            <Input type="number" {...field} onChange={e => field.onChange(e.target.value === '' ? '' : Number(e.target.value))} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    </div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardContent className="p-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="livestockType2"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>jenis pakan hijauan (2)</FormLabel>
+                            {showManualLivestockType2 ? (
+                              <FormControl>
+                                <Input 
+                                  placeholder="Masukkan jenis pakan hijauan"
+                                  {...field}
+                                />
+                              </FormControl>
+                            ) : (
+                              <Select 
+                                onValueChange={(value) => {
+                                  if (value === 'Lainnya') {
+                                    setShowManualLivestockType2(true);
+                                    field.onChange('');
+                                  } else {
+                                    field.onChange(value);
+                                  }
+                                }} 
+                                value={field.value}
+                              >
+                                <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Pilih jenis pakan hijauan" />
+                                    </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {livestockTypes.map((type) => (
+                                    <SelectItem key={type} value={type}>{type}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="livestockCount2"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Luas Lahan Pakan (2)</FormLabel>
                             <FormControl>
                             <Input type="number" {...field} onChange={e => field.onChange(e.target.value === '' ? '' : Number(e.target.value))} />
                             </FormControl>

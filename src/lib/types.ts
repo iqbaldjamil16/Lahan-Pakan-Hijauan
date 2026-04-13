@@ -24,6 +24,8 @@ export const serviceSchema = z.object({
   ownerAddress: z.string().min(1, "Alamat pemilik harus diisi."),
   livestockType: z.string().min(1, "Jenis pakan hijauan harus diisi."),
   livestockCount: z.number().int().min(1, "Luas minimal 1."),
+  livestockType2: z.string().optional(),
+  livestockCount2: z.number().int().min(0).optional(),
   clinicalSymptoms: z.string().min(1, "Gejala klinis harus diisi."),
   diagnosis: z.string().min(1, "Diagnosa harus diisi."),
   treatmentType: z.string().min(1, "Jenis penanganan harus diisi."),
