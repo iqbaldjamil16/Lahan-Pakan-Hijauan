@@ -9,9 +9,12 @@ import {
   Search, 
   Pencil, 
   Trash2, 
-  Table as TableIcon, 
+  LayoutGrid, 
   BarChart3,
-  Loader2
+  Loader2,
+  ChevronDown,
+  MapPin,
+  Calendar
 } from "lucide-react";
 import { doc, deleteDoc, collection, query, orderBy } from 'firebase/firestore';
 
@@ -35,6 +38,12 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import { useFirebase, useCollection } from "@/firebase";
 import { HealthcareService } from "@/lib/types";
@@ -206,18 +215,27 @@ export default function LaporanPage() {
               </div>
             </div>
 
-            <TabsList className="bg-muted w-full md:w-fit grid grid-cols-2 h-10 p-1">
-              <TabsTrigger value="table" className="data-[state=active]:bg-[#ffcc00] data-[state=active]:text-black gap-2">
-                <TableIcon className="h-4 w-4" /> Tabel
-              </TabsTrigger>
-              <TabsTrigger value="stats" className="gap-2">
-                <BarChart3 className="h-4 w-4" /> Statistik
-              </TabsTrigger>
-            </TabsList>
+            <div className="flex justify-center md:justify-start">
+              <TabsList className="bg-slate-100/80 p-1 h-11 rounded-xl">
+                <TabsTrigger 
+                  value="table" 
+                  className="rounded-lg px-6 py-2 transition-all data-[state=active]:bg-[#ffcc00] data-[state=active]:text-black data-[state=active]:shadow-sm font-bold flex gap-2"
+                >
+                  <LayoutGrid className="h-4 w-4" /> Tabel
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="stats" 
+                  className="rounded-lg px-6 py-2 transition-all data-[state=active]:bg-[#ffcc00] data-[state=active]:text-black data-[state=active]:shadow-sm font-bold flex gap-2"
+                >
+                  <BarChart3 className="h-4 w-4" /> Statistik
+                </TabsTrigger>
+              </TabsList>
+            </div>
           </CardHeader>
 
           <TabsContent value="table" className="m-0 border-t">
-            <div className="overflow-x-auto">
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <Table>
                 <TableHeader className="bg-muted/50">
                   <TableRow>
@@ -297,6 +315,92 @@ export default function LaporanPage() {
                   )}
                 </TableBody>
               </Table>
+            </div>
+
+            {/* Mobile List View (Accordion Style) */}
+            <div className="md:hidden p-4 space-y-4">
+              {loading ? (
+                <div className="flex justify-center py-8">
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+              ) : filteredServices.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  Tidak ada data ditemukan.
+                </div>
+              ) : (
+                <Accordion type="single" collapsible className="space-y-4">
+                  {filteredServices.map((service) => {
+                    const date = service.date instanceof Date ? service.date : (service.date as any)?.toDate?.();
+                    return (
+                      <AccordionItem 
+                        key={service.id} 
+                        value={service.id || ""} 
+                        className="border rounded-xl bg-white px-4 shadow-sm"
+                      >
+                        <div className="flex items-center justify-between py-4">
+                          <div className="flex flex-col">
+                            <h3 className="font-bold text-slate-900">{service.ownerName}</h3>
+                            <p className="text-sm text-slate-500">{service.puskeswan}</p>
+                            <p className="text-xs text-slate-400 mt-1">
+                              {date ? format(date, 'dd MMM yyyy') : '-'}
+                            </p>
+                          </div>
+                          <AccordionTrigger className="hover:no-underline py-0 w-fit">
+                            <span className="sr-only">Toggle details</span>
+                          </AccordionTrigger>
+                        </div>
+                        <AccordionContent className="pb-4 pt-2 border-t border-slate-50">
+                          <div className="space-y-4 text-sm">
+                            <div className="grid grid-cols-2 gap-4">
+                              <div className="space-y-1">
+                                <span className="text-xs font-medium text-slate-400">Alamat Pemilik</span>
+                                <p className="font-medium flex items-center gap-1">
+                                  <MapPin className="h-3 w-3 text-slate-400" />
+                                  {service.ownerAddress}
+                                </p>
+                              </div>
+                              <div className="space-y-1">
+                                <span className="text-xs font-medium text-slate-400">Petugas</span>
+                                <p className="font-medium">{service.officerName}</p>
+                              </div>
+                            </div>
+                            
+                            <div className="space-y-2">
+                              <span className="text-xs font-medium text-slate-400">Rincian Lahan & Pakan</span>
+                              <div className="flex flex-col gap-2">
+                                <div className="bg-blue-50/50 p-2 rounded-lg border border-blue-100 flex justify-between items-center">
+                                  <span className="text-blue-700 font-medium">{service.livestockType}</span>
+                                  <Badge className="bg-blue-200 text-blue-800 hover:bg-blue-200">{service.livestockCount} Luas</Badge>
+                                </div>
+                                {service.livestockType2 && (
+                                  <div className="bg-green-50/50 p-2 rounded-lg border border-green-100 flex justify-between items-center">
+                                    <span className="text-green-700 font-medium">{service.livestockType2}</span>
+                                    <Badge className="bg-green-200 text-green-800 hover:bg-green-200">{service.livestockCount2} Kg</Badge>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex justify-end gap-3 pt-2">
+                              <Button variant="outline" size="sm" className="h-9 gap-2">
+                                <Pencil className="h-3 w-3" /> Edit
+                              </Button>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-9 gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                onClick={() => service.id && handleDelete(service.id)}
+                              >
+                                <Trash2 className="h-3 w-3" /> Hapus
+                              </Button>
+                            </div>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    );
+                  })}
+                </Accordion>
+              )}
             </div>
           </TabsContent>
 
