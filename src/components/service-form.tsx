@@ -4,7 +4,7 @@ import { useTransition, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Upload, X } from "lucide-react";
+import { Loader2, Upload, X, Image as ImageIcon } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { doc, updateDoc, addDoc, collection, Timestamp } from 'firebase/firestore';
 
@@ -491,10 +491,9 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                         <div className="space-y-4">
                           <div 
                             className={cn(
-                              "border-2 border-dashed rounded-lg p-6 transition-colors text-center cursor-pointer",
-                              value ? "border-primary bg-primary/5" : "border-muted-foreground/25 hover:border-primary/50"
+                              "border-2 border-dashed rounded-lg p-8 transition-colors text-center cursor-default bg-muted/5",
+                              value ? "border-primary bg-primary/5" : "border-muted-foreground/20"
                             )}
-                            onClick={() => document.getElementById('photo-upload')?.click()}
                           >
                             <input
                               id="photo-upload"
@@ -521,9 +520,20 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                                 </Button>
                               </div>
                             ) : (
-                              <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                                <Upload className="h-8 w-8" />
-                                <p className="text-sm">Klik atau seret foto untuk upload</p>
+                              <div className="flex flex-col items-center gap-4">
+                                <div className="p-3 rounded-full bg-slate-100 text-slate-500">
+                                  <ImageIcon className="h-10 w-10" />
+                                </div>
+                                <p className="text-sm text-slate-500 font-medium">Belum ada foto yang diunggah</p>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 gap-2"
+                                  onClick={() => document.getElementById('photo-upload')?.click()}
+                                >
+                                  <Upload className="h-4 w-4" />
+                                  Pilih Foto
+                                </Button>
                               </div>
                             )}
                           </div>
