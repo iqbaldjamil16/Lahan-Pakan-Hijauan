@@ -49,7 +49,19 @@ export const topoyoOfficerList = [
 ];
   
 export const livestockTypes = [
-    "Sapi", "Kerbau", "Kuda", "Kambing", "Domba", "Babi", "Ayam", "Itik", "Anjing", "Kucing", "Lainnya"
+    "Rumput Liar",
+    "Rumput Gajah",
+    "Rumput Odot",
+    "Rumput Gamal",
+    "Rumput Lamtoro",
+    "Rumput Indigofera",
+    "Rumput Raja",
+    "Rumput Pakchong",
+    "Rumput Setaria",
+    "Tanaman Jagung",
+    "Tanaman Ubi Jalar",
+    "Tanaman Ubi Kayu",
+    "Lainnya"
 ];
 
 export const treatmentTypes = [
