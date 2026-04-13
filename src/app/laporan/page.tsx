@@ -14,10 +14,9 @@ import {
   Loader2,
   ChevronDown,
   MapPin,
-  Calendar,
-  Database
+  Calendar
 } from "lucide-react";
-import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp } from 'firebase/firestore';
+import { doc, deleteDoc, collection, query, orderBy } from 'firebase/firestore';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -69,7 +68,6 @@ export default function LaporanPage() {
   const [filterOfficer, setFilterOfficer] = useState("all");
   const [filterMonth, setFilterMonth] = useState(format(new Date(), "MMMM"));
   const [filterYear, setFilterYear] = useState("2024");
-  const [isSeeding, setIsSeeding] = useState(false);
 
   const servicesQuery = useMemo(() => {
     if (!firestore) return null;
@@ -113,70 +111,6 @@ export default function LaporanPage() {
     }
   };
 
-  const seedSampleData = async () => {
-    if (!firestore) return;
-    setIsSeeding(true);
-    
-    const samples = [
-      {
-        date: Timestamp.fromDate(new Date('2024-05-15')),
-        puskeswan: "Puskeswan Topoyo",
-        officerName: "drh. Dian",
-        ownerName: "Budi Santoso",
-        ownerAddress: "Salupangkang",
-        livestockType: "Rumput Gajah",
-        livestockCount: 5,
-        livestockType2: "Tanaman Jagung",
-        livestockCount2: 250,
-        photoUrl: "https://picsum.photos/seed/1/400/300"
-      },
-      {
-        date: Timestamp.fromDate(new Date('2024-05-12')),
-        puskeswan: "Puskeswan Karossa",
-        officerName: "drh. I Gede Sudiana",
-        ownerName: "Siti Aminah",
-        ownerAddress: "Kadaila",
-        livestockType: "Rumput Odot",
-        livestockCount: 3,
-        livestockType2: "Tanaman Ubi Kayu",
-        livestockCount2: 150,
-        photoUrl: "https://picsum.photos/seed/2/400/300"
-      },
-      {
-        date: Timestamp.fromDate(new Date('2024-05-08')),
-        puskeswan: "Puskeswan Pangale",
-        officerName: "drh. Megawati",
-        ownerName: "Iwan Setiawan",
-        ownerAddress: "Polo Camba",
-        livestockType: "Rumput Raja",
-        livestockCount: 10,
-        livestockType2: "Rumput Gamal",
-        livestockCount2: 50,
-        photoUrl: "https://picsum.photos/seed/3/400/300"
-      }
-    ];
-
-    try {
-      const collectionRef = collection(firestore, 'healthcareServices');
-      for (const sample of samples) {
-        await addDoc(collectionRef, sample);
-      }
-      toast({
-        title: "Sukses",
-        description: "3 data contoh berhasil ditambahkan.",
-      });
-    } catch (error) {
-      console.error(error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Gagal menambahkan data contoh.",
-      });
-    } finally {
-      setIsSeeding(false);
-    }
-  };
-
   const statsData = useMemo(() => {
     const counts: Record<string, number> = {};
     filteredServices.forEach(s => {
@@ -199,21 +133,11 @@ export default function LaporanPage() {
     <div className="container mx-auto py-6 px-4 space-y-6">
       {/* Title Card */}
       <Card className="border-none shadow-sm bg-white">
-        <CardHeader className="p-6 flex flex-row items-center justify-between">
+        <CardHeader className="p-6">
           <div>
             <CardTitle className="text-2xl font-bold font-headline">Data Lahan Pakan Hijauan</CardTitle>
             <CardDescription>Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
           </div>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="hidden md:flex gap-2" 
-            onClick={seedSampleData}
-            disabled={isSeeding}
-          >
-            {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
-            Tambah Data Contoh
-          </Button>
         </CardHeader>
       </Card>
 
@@ -336,13 +260,6 @@ export default function LaporanPage() {
                     <TableRow>
                       <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                         Tidak ada data ditemukan. 
-                        <Button 
-                          variant="link" 
-                          onClick={seedSampleData} 
-                          className="ml-2 text-primary"
-                        >
-                          Klik untuk tambah data contoh.
-                        </Button>
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -411,13 +328,6 @@ export default function LaporanPage() {
               ) : filteredServices.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   Tidak ada data ditemukan.
-                  <Button 
-                    variant="link" 
-                    onClick={seedSampleData} 
-                    className="block mx-auto mt-2 text-primary"
-                  >
-                    Tambah data contoh
-                  </Button>
                 </div>
               ) : (
                 <Accordion type="single" collapsible className="space-y-4">
