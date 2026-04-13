@@ -15,7 +15,8 @@ import {
   ChevronDown,
   MapPin,
   Calendar,
-  Database
+  Database,
+  FileText
 } from "lucide-react";
 import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp } from 'firebase/firestore';
 
@@ -55,8 +56,7 @@ import {
   budongBudongOfficerList, 
   pangaleOfficerList, 
   tobadakOfficerList,
-  livestockTypes,
-  karossaDesaList
+  livestockTypes
 } from "@/lib/definitions";
 
 // For the statistics view
@@ -100,9 +100,10 @@ export default function LaporanPage() {
       const serviceDate = service.date instanceof Date ? service.date : (service.date as any)?.toDate?.() || new Date();
       const matchesSearch = 
         service.ownerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        service.officerName.toLowerCase().includes(searchTerm.toLowerCase());
+        service.officerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        service.ownerAddress.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const matchesPuskeswan = filterPuskeswan === "all" || service.puskeswan === filterPuswan;
+      const matchesPuskeswan = filterPuskeswan === "all" || service.puskeswan === filterPuskeswan;
       const matchesOfficer = filterOfficer === "all" || service.officerName === filterOfficer;
       
       const monthIndex = serviceDate.getMonth();
@@ -141,7 +142,7 @@ export default function LaporanPage() {
           livestockType2: "Tanaman Jagung",
           livestockCount2: 150,
           date: addDays(start, 2),
-          photoUrl: "https://picsum.photos/seed/1/400/300"
+          photoUrl: "https://picsum.photos/seed/101/600/400"
         },
         {
           ownerName: "Bpk. Syarifuddin",
@@ -153,7 +154,7 @@ export default function LaporanPage() {
           livestockType2: "Tanaman Ubi Kayu",
           livestockCount2: 200,
           date: addDays(start, 5),
-          photoUrl: "https://picsum.photos/seed/2/400/300"
+          photoUrl: "https://picsum.photos/seed/102/600/400"
         },
         {
           ownerName: "Ibu Fatimah",
@@ -165,7 +166,7 @@ export default function LaporanPage() {
           livestockType2: "Limbah Kedelai",
           livestockCount2: 50,
           date: addDays(start, 8),
-          photoUrl: "https://picsum.photos/seed/3/400/300"
+          photoUrl: "https://picsum.photos/seed/103/600/400"
         },
         {
           ownerName: "Wayan Sudarta",
@@ -177,7 +178,7 @@ export default function LaporanPage() {
           livestockType2: "Tanaman Jagung",
           livestockCount2: 300,
           date: addDays(start, 12),
-          photoUrl: "https://picsum.photos/seed/4/400/300"
+          photoUrl: "https://picsum.photos/seed/104/600/400"
         },
         {
           ownerName: "Andi Ahmad",
@@ -189,7 +190,7 @@ export default function LaporanPage() {
           livestockType2: "Tanaman Ubi Jalar",
           livestockCount2: 80,
           date: addDays(start, 15),
-          photoUrl: "https://picsum.photos/seed/5/400/300"
+          photoUrl: "https://picsum.photos/seed/105/600/400"
         }
       ];
 
@@ -233,7 +234,7 @@ export default function LaporanPage() {
     <div className="container mx-auto py-6 px-4 space-y-6">
       {/* Title Card */}
       <Card className="border-none shadow-sm bg-white">
-        <CardHeader className="p-6 flex flex-row items-center justify-between space-y-0">
+        <CardHeader className="p-6 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 text-center md:text-left">
           <div>
             <CardTitle className="text-2xl font-bold font-headline">Data Lahan Pakan Hijauan</CardTitle>
             <CardDescription>Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
@@ -241,7 +242,7 @@ export default function LaporanPage() {
           <Button 
             variant="outline" 
             size="sm" 
-            className="hidden md:flex gap-2"
+            className="flex gap-2 bg-slate-50 hover:bg-slate-100"
             onClick={handleSeedData}
             disabled={isSeeding}
           >
@@ -351,10 +352,10 @@ export default function LaporanPage() {
               <Table>
                 <TableHeader className="bg-muted/50">
                   <TableRow>
-                    <TableHead>Tanggal</TableHead>
+                    <TableHead className="w-[120px]">Tanggal</TableHead>
                     <TableHead>Pemilik</TableHead>
-                    <TableHead>Lahan Pakan Hijauan</TableHead>
-                    <TableHead>Limbah Sumber Pakan</TableHead>
+                    <TableHead>Lahan Pakan</TableHead>
+                    <TableHead>Limbah Pakan</TableHead>
                     <TableHead>Petugas</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
@@ -369,7 +370,10 @@ export default function LaporanPage() {
                   ) : filteredServices.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                        Tidak ada data ditemukan. Klik tombol di atas untuk menambah data contoh.
+                        <div className="flex flex-col items-center gap-2">
+                           <FileText className="h-8 w-8 text-slate-300" />
+                           <p>Tidak ada data ditemukan untuk periode ini.</p>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -377,44 +381,44 @@ export default function LaporanPage() {
                       const date = service.date instanceof Date ? service.date : (service.date as any)?.toDate?.();
                       return (
                         <TableRow key={service.id} className="hover:bg-muted/30">
-                          <TableCell className="font-medium">
+                          <TableCell className="font-medium whitespace-nowrap">
                             {date ? format(date, 'dd MMM yyyy') : '-'}
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-col">
-                              <span className="font-bold">{service.ownerName}</span>
-                              <span className="text-xs text-muted-foreground">{service.ownerAddress}</span>
+                              <span className="font-bold text-slate-900">{service.ownerName}</span>
+                              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                <MapPin className="h-3 w-3" /> {service.ownerAddress}
+                              </span>
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-wrap gap-1">
-                              <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-100 rounded-full font-normal">
-                                {service.livestockType} ({service.livestockCount} Luas)
-                              </Badge>
-                            </div>
+                            <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-100 rounded-full px-3">
+                              {service.livestockType} ({service.livestockCount} Luas)
+                            </Badge>
                           </TableCell>
                           <TableCell>
                             {service.livestockType2 ? (
-                              <Badge variant="outline" className="text-green-700 bg-green-50 border-green-100 rounded-full font-normal">
+                              <Badge variant="outline" className="text-emerald-700 bg-emerald-50 border-emerald-100 rounded-full px-3">
                                 {service.livestockType2} ({service.livestockCount2} Kg)
                               </Badge>
                             ) : '-'}
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-col">
-                              <span className="font-semibold">{service.officerName}</span>
+                              <span className="font-semibold text-slate-700">{service.officerName}</span>
                               <span className="text-xs text-muted-foreground">{service.puskeswan}</span>
                             </div>
                           </TableCell>
                           <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
-                              <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-blue-600">
+                            <div className="flex justify-end gap-1">
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600 hover:bg-blue-50">
                                 <Pencil className="h-4 w-4" />
                               </Button>
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                className="h-8 w-8 hover:text-red-600"
+                                className="h-8 w-8 text-red-600 hover:bg-red-50"
                                 onClick={() => service.id && handleDelete(service.id)}
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -436,11 +440,9 @@ export default function LaporanPage() {
                   <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                 </div>
               ) : filteredServices.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground space-y-4">
-                  <p>Tidak ada data ditemukan.</p>
-                  <Button variant="outline" size="sm" onClick={handleSeedData} disabled={isSeeding}>
-                    Tambah Data Contoh
-                  </Button>
+                <div className="text-center py-12 border-2 border-dashed rounded-2xl bg-slate-50 text-muted-foreground space-y-4">
+                  <FileText className="h-10 w-10 mx-auto text-slate-300" />
+                  <p>Data belum tersedia.</p>
                 </div>
               ) : (
                 <Accordion type="single" collapsible className="space-y-4">
@@ -450,47 +452,58 @@ export default function LaporanPage() {
                       <AccordionItem 
                         key={service.id} 
                         value={service.id || ""} 
-                        className="border rounded-xl bg-white px-4 shadow-sm"
+                        className="border rounded-2xl bg-white px-4 shadow-sm overflow-hidden"
                       >
                         <div className="flex items-center justify-between py-4">
                           <div className="flex flex-col">
                             <h3 className="font-bold text-slate-900">{service.ownerName}</h3>
-                            <p className="text-sm text-slate-500">{service.puskeswan}</p>
-                            <p className="text-xs text-slate-400 mt-1">
+                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
+                              <Calendar className="h-3 w-3" />
                               {date ? format(date, 'dd MMM yyyy') : '-'}
                             </p>
                           </div>
-                          <AccordionTrigger className="hover:no-underline py-0 w-fit">
-                            <span className="sr-only">Toggle details</span>
-                          </AccordionTrigger>
+                          <div className="flex items-center gap-2">
+                             <Badge className="bg-[#ffcc00] text-black border-none text-[10px] h-5 px-2">
+                                {service.puskeswan.replace('Puskeswan ', '')}
+                             </Badge>
+                             <AccordionTrigger className="hover:no-underline py-0 w-fit">
+                                <span className="sr-only">Toggle details</span>
+                             </AccordionTrigger>
+                          </div>
                         </div>
                         <AccordionContent className="pb-4 pt-2 border-t border-slate-50">
-                          <div className="space-y-4 text-sm">
+                          <div className="space-y-5 text-sm">
                             <div className="grid grid-cols-2 gap-4">
                               <div className="space-y-1">
-                                <span className="text-xs font-medium text-slate-400">Alamat Pemilik</span>
-                                <p className="font-medium flex items-center gap-1">
-                                  <MapPin className="h-3 w-3 text-slate-400" />
+                                <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">Alamat Pemilik</span>
+                                <p className="font-medium flex items-start gap-1">
+                                  <MapPin className="h-3 w-3 text-slate-400 mt-0.5" />
                                   {service.ownerAddress}
                                 </p>
                               </div>
                               <div className="space-y-1">
-                                <span className="text-xs font-medium text-slate-400">Petugas</span>
-                                <p className="font-medium">{service.officerName}</p>
+                                <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">Petugas</span>
+                                <p className="font-medium text-slate-700">{service.officerName}</p>
                               </div>
                             </div>
                             
-                            <div className="space-y-2">
-                              <span className="text-xs font-medium text-slate-400">Rincian Lahan & Pakan</span>
+                            <div className="space-y-3">
+                              <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">Rincian Lahan & Pakan</span>
                               <div className="flex flex-col gap-2">
-                                <div className="bg-blue-50/50 p-2 rounded-lg border border-blue-100 flex justify-between items-center">
-                                  <span className="text-blue-700 font-medium">{service.livestockType}</span>
-                                  <Badge className="bg-blue-200 text-blue-800 hover:bg-blue-200">{service.livestockCount} Luas</Badge>
+                                <div className="bg-blue-50/50 p-3 rounded-xl border border-blue-100 flex justify-between items-center">
+                                  <div>
+                                    <p className="text-xs text-blue-500 font-bold mb-0.5">Lahan Pakan</p>
+                                    <p className="text-blue-900 font-bold">{service.livestockType}</p>
+                                  </div>
+                                  <Badge className="bg-blue-600 text-white border-none">{service.livestockCount} Luas</Badge>
                                 </div>
                                 {service.livestockType2 && (
-                                  <div className="bg-green-50/50 p-2 rounded-lg border border-green-100 flex justify-between items-center">
-                                    <span className="text-green-700 font-medium">{service.livestockType2}</span>
-                                    <Badge className="bg-green-200 text-green-800 hover:bg-green-200">{service.livestockCount2} Kg</Badge>
+                                  <div className="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 flex justify-between items-center">
+                                    <div>
+                                      <p className="text-xs text-emerald-500 font-bold mb-0.5">Limbah Pakan</p>
+                                      <p className="text-emerald-900 font-bold">{service.livestockType2}</p>
+                                    </div>
+                                    <Badge className="bg-emerald-600 text-white border-none">{service.livestockCount2} Kg</Badge>
                                   </div>
                                 )}
                               </div>
@@ -498,21 +511,22 @@ export default function LaporanPage() {
 
                             {service.photoUrl && (
                                <div className="space-y-2">
-                                  <span className="text-xs font-medium text-slate-400">Foto Dokumentasi</span>
-                                  <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                    <img src={service.photoUrl} alt="Dokumentasi" className="w-full h-full object-cover" />
+                                  <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">Foto Dokumentasi</span>
+                                  <div className="relative aspect-video rounded-xl overflow-hidden border shadow-sm group">
+                                    <img src={service.photoUrl} alt="Dokumentasi" className="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                                    <div className="absolute inset-0 bg-black/10"></div>
                                   </div>
                                </div>
                             )}
 
-                            <div className="flex justify-end gap-3 pt-2">
-                              <Button variant="outline" size="sm" className="h-9 gap-2">
+                            <div className="flex gap-2 pt-2">
+                              <Button variant="outline" size="sm" className="flex-1 h-10 gap-2 rounded-xl">
                                 <Pencil className="h-3 w-3" /> Edit
                               </Button>
                               <Button 
                                 variant="outline" 
                                 size="sm" 
-                                className="h-9 gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                className="flex-1 h-10 gap-2 rounded-xl text-red-600 border-red-100 hover:bg-red-50"
                                 onClick={() => service.id && handleDelete(service.id)}
                               >
                                 <Trash2 className="h-3 w-3" /> Hapus
