@@ -11,8 +11,7 @@ import {
   Trash2, 
   Table as TableIcon, 
   BarChart3,
-  Loader2,
-  ChevronDown
+  Loader2
 } from "lucide-react";
 import { doc, deleteDoc, collection, query, orderBy } from 'firebase/firestore';
 
@@ -123,6 +122,14 @@ export default function LaporanPage() {
 
   return (
     <div className="container mx-auto py-6 px-4 space-y-6">
+      {/* Title Card */}
+      <Card className="border-none shadow-sm bg-white">
+        <CardHeader className="p-6">
+          <CardTitle className="text-2xl font-bold font-headline">Data Lahan Pakan Hijauan</CardTitle>
+          <CardDescription>Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
+        </CardHeader>
+      </Card>
+
       {/* Top Filter & Download Section */}
       <Card className="border-none shadow-sm bg-white">
         <CardContent className="p-6 space-y-6">
@@ -166,7 +173,7 @@ export default function LaporanPage() {
       </Card>
 
       {/* Main Content Area */}
-      <Card className="border shadow-sm overflow-hidden">
+      <Card className="border shadow-sm overflow-hidden bg-white">
         <Tabs defaultValue="table" className="w-full">
           <CardHeader className="p-6 space-y-4">
             <div className="flex flex-col md:flex-row gap-4 items-center">
