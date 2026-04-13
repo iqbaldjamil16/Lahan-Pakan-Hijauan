@@ -157,7 +157,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
             router.refresh();
         } else {
             const servicesCollection = collection(firestore, 'healthcareServices');
-            const newDocRef = await addDoc(servicesCollection, serviceData);
+            await addDoc(servicesCollection, serviceData);
             
             toast({
                 title: "Sukses",
@@ -464,7 +464,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                         name="livestockCount2"
                         render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Luas Lahan Pakan (2)</FormLabel>
+                            <FormLabel>Jumlah (Kg)</FormLabel>
                             <FormControl>
                             <Input type="number" {...field} onChange={e => field.onChange(e.target.value === '' ? '' : Number(e.target.value))} />
                             </FormControl>
