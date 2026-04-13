@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { format } from "date-fns";
+import { format, subDays, startOfMonth, addDays } from "date-fns";
 import { 
   Download, 
   Image as ImageIcon, 
@@ -14,9 +14,10 @@ import {
   Loader2,
   ChevronDown,
   MapPin,
-  Calendar
+  Calendar,
+  Database
 } from "lucide-react";
-import { doc, deleteDoc, collection, query, orderBy } from 'firebase/firestore';
+import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp } from 'firebase/firestore';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,16 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useFirebase, useCollection } from "@/firebase";
 import { HealthcareService } from "@/lib/types";
-import { puskeswanList, topoyoOfficerList, karossaOfficerList, budongBudongOfficerList, pangaleOfficerList, tobadakOfficerList } from "@/lib/definitions";
+import { 
+  puskeswanList, 
+  topoyoOfficerList, 
+  karossaOfficerList, 
+  budongBudongOfficerList, 
+  pangaleOfficerList, 
+  tobadakOfficerList,
+  livestockTypes,
+  karossaDesaList
+} from "@/lib/definitions";
 
 // For the statistics view
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
@@ -55,7 +65,7 @@ import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "
 
 const chartConfig = {
     cases: {
-      label: "Data Input",
+      label: "Jumlah Input",
       color: "hsl(var(--chart-1))",
     },
 } satisfies ChartConfig;
@@ -67,7 +77,8 @@ export default function LaporanPage() {
   const [filterPuskeswan, setFilterPuskeswan] = useState("all");
   const [filterOfficer, setFilterOfficer] = useState("all");
   const [filterMonth, setFilterMonth] = useState(format(new Date(), "MMMM"));
-  const [filterYear, setFilterYear] = useState("2024");
+  const [filterYear, setFilterYear] = useState(format(new Date(), "yyyy"));
+  const [isSeeding, setIsSeeding] = useState(false);
 
   const servicesQuery = useMemo(() => {
     if (!firestore) return null;
@@ -91,10 +102,11 @@ export default function LaporanPage() {
         service.ownerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         service.officerName.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const matchesPuskeswan = filterPuskeswan === "all" || service.puskeswan === filterPuskeswan;
+      const matchesPuskeswan = filterPuskeswan === "all" || service.puskeswan === filterPuswan;
       const matchesOfficer = filterOfficer === "all" || service.officerName === filterOfficer;
       
-      const matchesMonth = months[serviceDate.getMonth()] === filterMonth;
+      const monthIndex = serviceDate.getMonth();
+      const matchesMonth = months[monthIndex] === filterMonth;
       const matchesYear = serviceDate.getFullYear().toString() === filterYear;
 
       return matchesSearch && matchesPuskeswan && matchesOfficer && matchesMonth && matchesYear;
@@ -111,6 +123,92 @@ export default function LaporanPage() {
     }
   };
 
+  const handleSeedData = async () => {
+    if (!firestore) return;
+    setIsSeeding(true);
+    try {
+      const now = new Date();
+      const start = startOfMonth(now);
+      
+      const mockData = [
+        {
+          ownerName: "H. Abdullah",
+          ownerAddress: "Desa Karossa",
+          puskeswan: "Puskeswan Karossa",
+          officerName: karossaOfficerList[0],
+          livestockType: "Rumput Gajah",
+          livestockCount: 5,
+          livestockType2: "Tanaman Jagung",
+          livestockCount2: 150,
+          date: addDays(start, 2),
+          photoUrl: "https://picsum.photos/seed/1/400/300"
+        },
+        {
+          ownerName: "Bpk. Syarifuddin",
+          ownerAddress: "Desa Topoyo",
+          puskeswan: "Puskeswan Topoyo",
+          officerName: topoyoOfficerList[0],
+          livestockType: "Rumput Odot",
+          livestockCount: 3,
+          livestockType2: "Tanaman Ubi Kayu",
+          livestockCount2: 200,
+          date: addDays(start, 5),
+          photoUrl: "https://picsum.photos/seed/2/400/300"
+        },
+        {
+          ownerName: "Ibu Fatimah",
+          ownerAddress: "Desa Babana",
+          puskeswan: "Puskeswan Budong-Budong",
+          officerName: budongBudongOfficerList[1],
+          livestockType: "Rumput Setaria",
+          livestockCount: 2,
+          livestockType2: "Limbah Kedelai",
+          livestockCount2: 50,
+          date: addDays(start, 8),
+          photoUrl: "https://picsum.photos/seed/3/400/300"
+        },
+        {
+          ownerName: "Wayan Sudarta",
+          ownerAddress: "Desa Tobadak",
+          puskeswan: "Puskeswan Tobadak",
+          officerName: tobadakOfficerList[0],
+          livestockType: "Rumput Gajah",
+          livestockCount: 10,
+          livestockType2: "Tanaman Jagung",
+          livestockCount2: 300,
+          date: addDays(start, 12),
+          photoUrl: "https://picsum.photos/seed/4/400/300"
+        },
+        {
+          ownerName: "Andi Ahmad",
+          ownerAddress: "Desa Pangale",
+          puskeswan: "Puskeswan Pangale",
+          officerName: pangaleOfficerList[0],
+          livestockType: "Rumput Raja",
+          livestockCount: 4,
+          livestockType2: "Tanaman Ubi Jalar",
+          livestockCount2: 80,
+          date: addDays(start, 15),
+          photoUrl: "https://picsum.photos/seed/5/400/300"
+        }
+      ];
+
+      for (const item of mockData) {
+        await addDoc(collection(firestore, 'healthcareServices'), {
+          ...item,
+          date: Timestamp.fromDate(item.date)
+        });
+      }
+
+      toast({ title: "Sukses", description: "5 Data contoh berhasil ditambahkan." });
+    } catch (error) {
+      console.error(error);
+      toast({ variant: "destructive", title: "Gagal", description: "Gagal menambahkan data contoh." });
+    } finally {
+      setIsSeeding(false);
+    }
+  };
+
   const statsData = useMemo(() => {
     const counts: Record<string, number> = {};
     filteredServices.forEach(s => {
@@ -118,7 +216,9 @@ export default function LaporanPage() {
       const day = d ? format(d, 'dd') : '??';
       counts[day] = (counts[day] || 0) + 1;
     });
-    return Object.entries(counts).map(([day, count]) => ({ day, cases: count })).sort((a, b) => a.day.localeCompare(b.day));
+    return Object.entries(counts)
+      .map(([day, count]) => ({ day, cases: count }))
+      .sort((a, b) => a.day.localeCompare(b.day));
   }, [filteredServices]);
 
   const allOfficers = [
@@ -133,11 +233,21 @@ export default function LaporanPage() {
     <div className="container mx-auto py-6 px-4 space-y-6">
       {/* Title Card */}
       <Card className="border-none shadow-sm bg-white">
-        <CardHeader className="p-6">
+        <CardHeader className="p-6 flex flex-row items-center justify-between space-y-0">
           <div>
             <CardTitle className="text-2xl font-bold font-headline">Data Lahan Pakan Hijauan</CardTitle>
             <CardDescription>Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
           </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="hidden md:flex gap-2"
+            onClick={handleSeedData}
+            disabled={isSeeding}
+          >
+            {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
+            Tambah Data Contoh
+          </Button>
         </CardHeader>
       </Card>
 
@@ -259,7 +369,7 @@ export default function LaporanPage() {
                   ) : filteredServices.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                        Tidak ada data ditemukan. 
+                        Tidak ada data ditemukan. Klik tombol di atas untuk menambah data contoh.
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -279,7 +389,7 @@ export default function LaporanPage() {
                           <TableCell>
                             <div className="flex flex-wrap gap-1">
                               <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-100 rounded-full font-normal">
-                                {service.livestockType} ({service.livestockCount})
+                                {service.livestockType} ({service.livestockCount} Luas)
                               </Badge>
                             </div>
                           </TableCell>
@@ -326,8 +436,11 @@ export default function LaporanPage() {
                   <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                 </div>
               ) : filteredServices.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Tidak ada data ditemukan.
+                <div className="text-center py-8 text-muted-foreground space-y-4">
+                  <p>Tidak ada data ditemukan.</p>
+                  <Button variant="outline" size="sm" onClick={handleSeedData} disabled={isSeeding}>
+                    Tambah Data Contoh
+                  </Button>
                 </div>
               ) : (
                 <Accordion type="single" collapsible className="space-y-4">
@@ -383,6 +496,15 @@ export default function LaporanPage() {
                               </div>
                             </div>
 
+                            {service.photoUrl && (
+                               <div className="space-y-2">
+                                  <span className="text-xs font-medium text-slate-400">Foto Dokumentasi</span>
+                                  <div className="relative aspect-video rounded-lg overflow-hidden border">
+                                    <img src={service.photoUrl} alt="Dokumentasi" className="w-full h-full object-cover" />
+                                  </div>
+                               </div>
+                            )}
+
                             <div className="flex justify-end gap-3 pt-2">
                               <Button variant="outline" size="sm" className="h-9 gap-2">
                                 <Pencil className="h-3 w-3" /> Edit
@@ -417,7 +539,7 @@ export default function LaporanPage() {
                         tickLine={false} 
                         axisLine={false} 
                         tickMargin={10}
-                        label={{ value: 'Tanggal', position: 'insideBottom', offset: -5 }} 
+                        label={{ value: 'Tanggal (Hari)', position: 'insideBottom', offset: -5 }} 
                       />
                       <YAxis tickLine={false} axisLine={false} tickMargin={10} />
                       <ChartTooltip
