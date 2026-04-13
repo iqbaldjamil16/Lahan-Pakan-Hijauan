@@ -95,7 +95,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
     'Puskeswan Karossa': karossaDesaList,
     'Puskeswan Budong-Budong': budongBudongDesaList,
     'Puskeswan Pangale': pangaleDesaList,
-    'Puskeswan Tobadak': tobadakOfficerList,
+    'Puskeswan Tobadak': tobadakDesaList,
     'Puskeswan Topoyo': topoyoOfficerList,
   };
   const desaList = desaListMap[watchedPuskeswan] || [];
@@ -346,11 +346,11 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                         name="livestockType"
                         render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Jenis Ternak</FormLabel>
+                            <FormLabel>jenis pakan hijauan</FormLabel>
                             {showManualLivestockType ? (
                               <FormControl>
                                 <Input 
-                                  placeholder="Masukkan jenis ternak"
+                                  placeholder="Masukkan jenis pakan hijauan"
                                   {...field}
                                 />
                               </FormControl>
@@ -368,7 +368,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                               >
                                 <FormControl>
                                     <SelectTrigger>
-                                      <SelectValue placeholder="Pilih Jenis Ternak" />
+                                      <SelectValue placeholder="Pilih jenis pakan hijauan" />
                                     </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
