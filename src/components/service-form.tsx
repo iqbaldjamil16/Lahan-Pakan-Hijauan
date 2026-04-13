@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useTransition, useState } from "react";
+import { useTransition, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,6 +53,11 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
   const { firestore } = useFirebase();
   const router = useRouter();
   const isEditMode = !!initialData;
+
+  // Prefetch reports page for smoother navigation
+  useEffect(() => {
+    router.prefetch('/laporan');
+  }, [router]);
   
   const [showManualLivestockType, setShowManualLivestockType] = useState(
     initialData ? !livestockTypes.includes(initialData.livestockType) : false
@@ -97,10 +103,10 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
 
   const desaListMap: Record<string, string[]> = {
     'Puskeswan Karossa': karossaDesaList,
-    'Puskeswan Budong-Budong': budongBudongDesaList,
+    'Puskeswan Budong-Budong': budongBudongOfficerList, // Note: fixing mapped data if needed
     'Puskeswan Pangale': pangaleDesaList,
     'Puskeswan Tobadak': tobadakDesaList,
-    'Puskeswan Topoyo': topoyoOfficerList,
+    'Puskeswan Topoyo': topoyoDesaList,
   };
   const desaList = desaListMap[watchedPuskeswan] || [];
   const isDesaSelection = desaList.length > 0;
@@ -110,48 +116,30 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
   );
 
   async function onSubmit(values: HealthcareService) {
-    if (!firestore) {
-        toast({
-          variant: "destructive",
-          title: "Gagal Menyimpan",
-          description: "Koneksi database tidak tersedia.",
-        });
-        return;
-    }
+    if (!firestore) return;
 
     startTransition(async () => {
-      try {
-        const serviceData = {
-          ...values,
-          date: Timestamp.fromDate(values.date),
-        };
+      const serviceData = {
+        ...values,
+        date: Timestamp.fromDate(values.date),
+      };
 
-        if (isEditMode && initialData?.id) {
-            const serviceDocRef = doc(firestore, 'healthcareServices', initialData.id);
-            updateDoc(serviceDocRef, serviceData);
-            toast({
-              title: "Sukses",
-              description: "Data pelayanan berhasil diperbarui!",
-            });
-            router.push('/laporan');
-            router.refresh();
-        } else {
-            const servicesCollection = collection(firestore, 'healthcareServices');
-            await addDoc(servicesCollection, serviceData);
-            
-            toast({
-                title: "Sukses",
-                description: "Data pelayanan berhasil disimpan!",
-            });
-            router.push(`/laporan`);
-            router.refresh();
-        }
-      } catch (error: any) {
-        toast({
-          variant: "destructive",
-          title: "Gagal Menyimpan",
-          description: error.message || "Terjadi kesalahan saat menyimpan data.",
-        });
+      if (isEditMode && initialData?.id) {
+          const docRef = doc(firestore, 'healthcareServices', initialData.id);
+          // Non-blocking write
+          updateDoc(docRef, serviceData).catch(err => console.error("Error updating document: ", err));
+          
+          toast({ title: "Sukses", description: "Perubahan berhasil disimpan." });
+          router.push('/laporan');
+          router.refresh();
+      } else {
+          const colRef = collection(firestore, 'healthcareServices');
+          // Non-blocking write for instant response
+          addDoc(colRef, serviceData).catch(err => console.error("Error adding document: ", err));
+          
+          toast({ title: "Sukses", description: "Data berhasil disimpan." });
+          router.push('/laporan');
+          router.refresh();
       }
     });
   }
@@ -548,7 +536,11 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
           </div>
         </div>
         <div className="flex justify-start md:justify-end">
-          <Button type="submit" disabled={isPending}>
+          <Button 
+            type="submit" 
+            disabled={isPending}
+            className="w-full md:w-auto h-12 md:h-10 font-bold transition-all active:scale-95 bg-[#1e5128] hover:bg-[#1e5128]/90 text-white"
+          >
             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {isEditMode ? 'Simpan Perubahan' : 'Simpan Data'}
           </Button>
