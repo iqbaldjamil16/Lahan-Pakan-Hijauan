@@ -423,11 +423,11 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                         name="livestockType2"
                         render={({ field }) => (
                         <FormItem>
-                            <FormLabel>jenis pakan hijauan (2)</FormLabel>
+                            <FormLabel>Jenis Limbah Sumber Pakan</FormLabel>
                             {showManualLivestockType2 ? (
                               <FormControl>
                                 <Input 
-                                  placeholder="Masukkan jenis pakan hijauan"
+                                  placeholder="Masukkan jenis pakan"
                                   {...field}
                                 />
                               </FormControl>
@@ -445,7 +445,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                               >
                                 <FormControl>
                                     <SelectTrigger>
-                                      <SelectValue placeholder="Pilih jenis pakan hijauan" />
+                                      <SelectValue placeholder="Pilih jenis pakan" />
                                     </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
