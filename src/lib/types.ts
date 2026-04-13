@@ -17,7 +17,6 @@ export const serviceSchema = z.object({
   livestockType2: z.string().optional(),
   livestockCount2: z.number().int().min(0).optional(),
   clinicalSymptoms: z.string().min(1, "Gejala klinis harus diisi."),
-  diagnosis: z.string().min(1, "Diagnosa harus diisi."),
   treatmentType: z.string().min(1, "Jenis penanganan harus diisi."),
 });
 

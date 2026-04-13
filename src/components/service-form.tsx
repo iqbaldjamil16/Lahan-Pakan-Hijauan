@@ -81,7 +81,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
       livestockType2: "",
       livestockCount2: 0,
       clinicalSymptoms: "",
-      diagnosis: "",
       treatmentType: "",
     },
   });
@@ -475,23 +474,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                       <FormLabel>Gejala Klinis</FormLabel>
                       <FormControl>
                         <Textarea placeholder="Gejala yang teramati" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                 <FormField
-                  control={form.control}
-                  name="diagnosis"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Diagnosa</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Diagnosa penyakit" {...field} className="min-h-[60px]" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
