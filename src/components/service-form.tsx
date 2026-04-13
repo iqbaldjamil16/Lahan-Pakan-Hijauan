@@ -34,13 +34,12 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
-
+import { useFirebase } from "@/firebase";
 
 export function ServiceForm({ initialData }: { initialData?: HealthcareService }) {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
-  // A 'use client' file cannot be async, so we create a new async function
-  const firestore: Firestore | null = null;
+  const { firestore } = useFirebase();
   const router = useRouter();
   const isEditMode = !!initialData;
   const [showManualTreatmentType, setShowManualTreatmentType] = useState(
@@ -97,8 +96,8 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
     'Puskeswan Karossa': karossaDesaList,
     'Puskeswan Budong-Budong': budongBudongDesaList,
     'Puskeswan Pangale': pangaleDesaList,
-    'Puskeswan Tobadak': tobadakDesaList,
-    'Puskeswan Topoyo': topoyoDesaList,
+    'Puskeswan Tobadak': tobadakOfficerList,
+    'Puskeswan Topoyo': topoyoOfficerList,
   };
   const desaList = desaListMap[watchedPuskeswan] || [];
   const isDesaSelection = desaList.length > 0;
@@ -284,7 +283,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                   name="ownerName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nama Pemilik</FormLabel>
+                      <FormLabel>Nama Pemilik Lahan</FormLabel>
                       <FormControl>
                         <Input placeholder="Contoh: Budi" {...field} />
                       </FormControl>
