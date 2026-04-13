@@ -60,7 +60,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
       officerName: "",
       ownerName: "",
       ownerAddress: "",
-      caseId: "",
       livestockType: "",
       livestockCount: 1,
       clinicalSymptoms: "",
@@ -333,23 +332,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                              />
                         </FormControl>
                       )}
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <FormField
-                  control={form.control}
-                  name="caseId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ID Kasus iSIKHNAS (Opsional)</FormLabel>
-                      <FormControl>
-                        <Input placeholder="contoh : 53144622" {...field} />
-                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
