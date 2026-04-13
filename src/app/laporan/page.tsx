@@ -15,8 +15,10 @@ import {
   MapPin,
   Calendar,
   FileText,
-  Filter
+  Filter,
+  ArrowLeft
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp, getDocs, limit } from 'firebase/firestore';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -71,6 +73,7 @@ const chartConfig = {
 export default function LaporanPage() {
   const { firestore } = useFirebase();
   const { toast } = useToast();
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPuskeswan, setFilterPuskeswan] = useState("all");
   const [filterOfficer, setFilterOfficer] = useState("all");
@@ -203,9 +206,19 @@ export default function LaporanPage() {
     <div className="container mx-auto py-6 px-4 space-y-6 animate-in fade-in duration-500">
       <Card className="border-none shadow-sm bg-white overflow-hidden">
         <CardHeader className="p-6 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 text-center md:text-left bg-gradient-to-r from-white to-slate-50">
-          <div>
-            <CardTitle className="text-2xl font-bold font-headline text-slate-900">Data Lahan Pakan Hijauan</CardTitle>
-            <CardDescription className="text-slate-500">Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
+          <div className="flex items-center gap-4 w-full md:w-auto">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="rounded-full bg-[#1e5128] hover:bg-[#1e5128]/90 text-white h-10 w-10 shrink-0 transition-transform active:scale-95 shadow-md"
+              onClick={() => router.push('/')}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div className="text-left">
+              <CardTitle className="text-2xl font-bold font-headline text-slate-900">Data Lahan Pakan Hijauan</CardTitle>
+              <CardDescription className="text-slate-500">Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1">
