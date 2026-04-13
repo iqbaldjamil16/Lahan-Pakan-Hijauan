@@ -159,6 +159,14 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 500 * 1024) {
+        toast({
+          variant: "destructive",
+          title: "File Terlalu Besar",
+          description: "Ukuran foto maksimal adalah 500kb.",
+        });
+        return;
+      }
       const reader = new FileReader();
       reader.onloadend = () => {
         onChange(reader.result as string);
@@ -477,7 +485,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                   render={({ field: { value, onChange, ...fieldProps } }) => (
                     <FormItem>
                       <FormLabel>
-                        Upload Foto Dokumentasi <span className="italic font-normal">(Dilengkapi dengan titik koordinat)</span>
+                        Upload Foto Dokumentasi <span className="italic font-normal">(Dilengkapi dengan titik koordinat, maks 500kb)</span>
                       </FormLabel>
                       <FormControl>
                         <div className="space-y-4">
