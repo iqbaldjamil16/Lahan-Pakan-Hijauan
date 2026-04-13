@@ -387,7 +387,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                         name="livestockCount"
                         render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Jumlah</FormLabel>
+                            <FormLabel>Luas Lahan Pakan</FormLabel>
                             <FormControl>
                             <Input type="number" {...field} onChange={e => field.onChange(e.target.value === '' ? '' : Number(e.target.value))} />
                             </FormControl>
