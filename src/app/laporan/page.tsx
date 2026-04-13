@@ -15,8 +15,7 @@ import {
   MapPin,
   Calendar,
   FileText,
-  Filter,
-  ArrowLeft
+  Filter
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp, getDocs, limit } from 'firebase/firestore';
@@ -207,14 +206,6 @@ export default function LaporanPage() {
       <Card className="border-none shadow-sm bg-white overflow-hidden">
         <CardHeader className="p-6 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 text-center md:text-left bg-gradient-to-r from-white to-slate-50">
           <div className="flex items-center gap-4 w-full md:w-auto">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="rounded-full bg-[#1e5128] hover:bg-[#1e5128]/90 text-white h-10 w-10 shrink-0 transition-transform active:scale-95 shadow-md"
-              onClick={() => router.push('/')}
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
             <div className="text-left">
               <CardTitle className="text-2xl font-bold font-headline text-slate-900">Data Lahan Pakan Hijauan</CardTitle>
               <CardDescription className="text-slate-500">Cari, lihat dan unduh semua data lahan pakan hijauan yang telah diinput</CardDescription>
