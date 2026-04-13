@@ -80,7 +80,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
       livestockCount: 1,
       livestockType2: "",
       livestockCount2: 0,
-      clinicalSymptoms: "",
       treatmentType: "",
     },
   });
@@ -341,6 +340,9 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                 />
               </CardContent>
             </Card>
+          </div>
+
+          <div className="space-y-4 md:space-y-6">
             <Card>
                 <CardContent className="p-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -460,26 +462,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                     />
                     </div>
                 </CardContent>
-            </Card>
-          </div>
-
-          <div className="space-y-4 md:space-y-6">
-            <Card>
-              <CardContent className="p-4">
-                <FormField
-                  control={form.control}
-                  name="clinicalSymptoms"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Gejala Klinis</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Gejala yang teramati" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 space-y-2">
