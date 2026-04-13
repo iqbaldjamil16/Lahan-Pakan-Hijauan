@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
-import { format, subDays, startOfMonth, addDays } from "date-fns";
+import { useState, useMemo, useEffect } from "react";
+import { format, subDays } from "date-fns";
 import { 
   Download, 
   Image as ImageIcon, 
@@ -12,12 +12,11 @@ import {
   LayoutGrid, 
   BarChart3,
   Loader2,
-  ChevronDown,
   MapPin,
   Calendar,
   FileText
 } from "lucide-react";
-import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp } from 'firebase/firestore';
+import { doc, deleteDoc, collection, query, orderBy, addDoc, Timestamp, getDocs, limit } from 'firebase/firestore';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -55,10 +54,8 @@ import {
   budongBudongOfficerList, 
   pangaleOfficerList, 
   tobadakOfficerList,
-  livestockTypes
 } from "@/lib/definitions";
 
-// For the statistics view
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
@@ -84,6 +81,62 @@ export default function LaporanPage() {
   }, [firestore]);
 
   const { data: services, loading } = useCollection<HealthcareService>(servicesQuery);
+
+  // Auto-seed data if empty to show the UI in action
+  useEffect(() => {
+    async function seedIfEmpty() {
+      if (!firestore || loading || (services && services.length > 0)) return;
+
+      const q = query(collection(firestore, 'healthcareServices'), limit(1));
+      const snapshot = await getDocs(q);
+      
+      if (snapshot.empty) {
+        const dummyData = [
+          {
+            ownerName: "H. Abdullah",
+            ownerAddress: "Salupangkang",
+            puskeswan: "Puskeswan Topoyo",
+            officerName: "drh. Dian",
+            livestockType: "Rumput Gajah",
+            livestockCount: 5,
+            livestockType2: "Limbah Jagung",
+            livestockCount2: 50,
+            date: Timestamp.fromDate(subDays(new Date(), 1)),
+            photoUrl: "https://picsum.photos/seed/1/600/400"
+          },
+          {
+            ownerName: "Ibu Ratna",
+            ownerAddress: "Karossa",
+            puskeswan: "Puskeswan Karossa",
+            officerName: "Abd. Azis",
+            livestockType: "Rumput Odot",
+            livestockCount: 3,
+            livestockType2: "Limbah Padi",
+            livestockCount2: 30,
+            date: Timestamp.fromDate(subDays(new Date(), 3)),
+            photoUrl: "https://picsum.photos/seed/2/600/400"
+          },
+          {
+            ownerName: "Pak Wayan",
+            ownerAddress: "Mahahe",
+            puskeswan: "Puskeswan Tobadak",
+            officerName: "drh. Eka",
+            livestockType: "Rumput Pakchong",
+            livestockCount: 2,
+            livestockType2: "",
+            livestockCount2: 0,
+            date: Timestamp.fromDate(subDays(new Date(), 5)),
+            photoUrl: "https://picsum.photos/seed/3/600/400"
+          }
+        ];
+
+        for (const data of dummyData) {
+          await addDoc(collection(firestore, 'healthcareServices'), data);
+        }
+      }
+    }
+    seedIfEmpty();
+  }, [firestore, loading, services]);
 
   const months = [
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -144,7 +197,6 @@ export default function LaporanPage() {
 
   return (
     <div className="container mx-auto py-6 px-4 space-y-6">
-      {/* Title Card */}
       <Card className="border-none shadow-sm bg-white">
         <CardHeader className="p-6 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 text-center md:text-left">
           <div>
@@ -154,7 +206,6 @@ export default function LaporanPage() {
         </CardHeader>
       </Card>
 
-      {/* Top Filter & Download Section */}
       <Card className="border-none shadow-sm bg-white">
         <CardContent className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
@@ -196,7 +247,6 @@ export default function LaporanPage() {
         </CardContent>
       </Card>
 
-      {/* Main Content Area */}
       <Card className="border shadow-sm overflow-hidden bg-white">
         <Tabs defaultValue="table" className="w-full">
           <CardHeader className="p-6 space-y-4">
@@ -249,7 +299,6 @@ export default function LaporanPage() {
           </CardHeader>
 
           <TabsContent value="table" className="m-0 border-t">
-            {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
               <Table>
                 <TableHeader className="bg-muted/50">
@@ -335,7 +384,6 @@ export default function LaporanPage() {
               </Table>
             </div>
 
-            {/* Mobile List View (Accordion Style) */}
             <div className="md:hidden p-4 space-y-4">
               {loading ? (
                 <div className="flex justify-center py-8">
