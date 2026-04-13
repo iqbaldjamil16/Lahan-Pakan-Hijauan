@@ -4,7 +4,7 @@ import { useTransition, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, Upload, X } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { doc, updateDoc, addDoc, collection, Timestamp } from 'firebase/firestore';
 
@@ -13,7 +13,6 @@ import { serviceSchema, type HealthcareService } from "@/lib/types";
 import { 
   livestockTypes, 
   puskeswanList, 
-  treatmentTypes, 
   karossaDesaList, 
   budongBudongDesaList, 
   pangaleDesaList, 
@@ -44,7 +43,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useFirebase } from "@/firebase";
 
@@ -55,9 +53,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
   const router = useRouter();
   const isEditMode = !!initialData;
   
-  const [showManualTreatmentType, setShowManualTreatmentType] = useState(
-    initialData ? !treatmentTypes.includes(initialData.treatmentType) : false
-  );
   const [showManualLivestockType, setShowManualLivestockType] = useState(
     initialData ? !livestockTypes.includes(initialData.livestockType) : false
   );
@@ -80,7 +75,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
       livestockCount: 1,
       livestockType2: "",
       livestockCount2: 0,
-      treatmentType: "",
+      photoUrl: "",
     },
   });
 
@@ -160,6 +155,17 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
       }
     });
   }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        onChange(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   return (
     <Form {...form}>
@@ -464,46 +470,57 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                 </CardContent>
             </Card>
             <Card>
-              <CardContent className="p-4 space-y-2">
+              <CardContent className="p-4">
                 <FormField
                   control={form.control}
-                  name="treatmentType"
-                  render={({ field }) => (
+                  name="photoUrl"
+                  render={({ field: { value, onChange, ...fieldProps } }) => (
                     <FormItem>
-                      <FormLabel>Jenis Penanganan</FormLabel>
-                      {showManualTreatmentType ? (
-                        <FormControl>
-                          <Input
-                            placeholder="Masukkan jenis penanganan"
-                            {...field}
-                          />
-                        </FormControl>
-                      ) : (
-                        <Select
-                          onValueChange={(value) => {
-                            if (value === 'Lainnya') {
-                              setShowManualTreatmentType(true);
-                              field.onChange('');
-                            } else {
-                              field.onChange(value);
-                            }
-                          }}
-                          value={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Pilih Jenis Penanganan" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {treatmentTypes.map((type) => (
-                              <SelectItem key={type} value={type}>
-                                {type}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
+                      <FormLabel>
+                        Upload Foto Dokumentasi <span className="italic font-normal">(Dilengkapi dengan titik koordinat)</span>
+                      </FormLabel>
+                      <FormControl>
+                        <div className="space-y-4">
+                          <div 
+                            className={cn(
+                              "border-2 border-dashed rounded-lg p-6 transition-colors text-center cursor-pointer",
+                              value ? "border-primary bg-primary/5" : "border-muted-foreground/25 hover:border-primary/50"
+                            )}
+                            onClick={() => document.getElementById('photo-upload')?.click()}
+                          >
+                            <input
+                              id="photo-upload"
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => handleFileChange(e, onChange)}
+                              {...fieldProps}
+                            />
+                            {value ? (
+                              <div className="relative aspect-video w-full overflow-hidden rounded-md border">
+                                <img src={value} alt="Preview" className="h-full w-full object-cover" />
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="icon"
+                                  className="absolute top-2 right-2 h-8 w-8"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onChange("");
+                                  }}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                                <Upload className="h-8 w-8" />
+                                <p className="text-sm">Klik atau seret foto untuk upload</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

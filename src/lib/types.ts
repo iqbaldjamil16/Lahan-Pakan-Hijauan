@@ -16,7 +16,7 @@ export const serviceSchema = z.object({
   livestockCount: z.number().int().min(1, "Luas minimal 1."),
   livestockType2: z.string().optional(),
   livestockCount2: z.number().int().min(0).optional(),
-  treatmentType: z.string().min(1, "Jenis penanganan harus diisi."),
+  photoUrl: z.string().min(1, "Foto dokumentasi harus diupload."),
 });
 
 export type HealthcareService = z.infer<typeof serviceSchema>;
