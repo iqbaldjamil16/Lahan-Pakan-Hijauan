@@ -41,7 +41,7 @@ import { useFirebase, useCollection } from "@/firebase";
 import { HealthcareService } from "@/lib/types";
 import { puskeswanList, topoyoOfficerList, karossaOfficerList, budongBudongOfficerList, pangaleOfficerList, tobadakOfficerList } from "@/lib/definitions";
 
-// For the statistics view (simplified from previous version)
+// For the statistics view
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
@@ -103,7 +103,6 @@ export default function LaporanPage() {
     }
   };
 
-  // Aggregated data for statistics (by date within the current view)
   const statsData = useMemo(() => {
     const counts: Record<string, number> = {};
     filteredServices.forEach(s => {
@@ -125,7 +124,7 @@ export default function LaporanPage() {
   return (
     <div className="container mx-auto py-6 px-4 space-y-6">
       {/* Top Filter & Download Section */}
-      <Card className="border-none shadow-sm bg-muted/30">
+      <Card className="border-none shadow-sm bg-white">
         <CardContent className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div className="md:col-span-4 space-y-2">
