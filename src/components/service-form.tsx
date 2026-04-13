@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useTransition, useState } from "react";
@@ -6,12 +7,29 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, PlusCircle, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
-import { id } from 'date-fns/locale';
-import { doc, updateDoc, addDoc, collection, Timestamp, type Firestore } from 'firebase/firestore';
+import { doc, updateDoc, addDoc, collection, Timestamp } from 'firebase/firestore';
 
 import { cn } from "@/lib/utils";
 import { serviceSchema, type HealthcareService } from "@/lib/types";
-import { medicineData, medicineTypes, type MedicineType, livestockTypes, puskeswanList, treatmentTypes, dosageUnits, karossaDesaList, budongBudongDesaList, pangaleDesaList, tobadakDesaList, topoyoDesaList, budongBudongOfficerList, karossaOfficerList, pangaleOfficerList, tobadakOfficerList, topoyoOfficerList } from "@/lib/definitions";
+import { 
+  medicineData, 
+  medicineTypes, 
+  type MedicineType, 
+  livestockTypes, 
+  puskeswanList, 
+  treatmentTypes, 
+  dosageUnits, 
+  karossaDesaList, 
+  budongBudongDesaList, 
+  pangaleDesaList, 
+  tobadakDesaList, 
+  topoyoDesaList, 
+  budongBudongOfficerList, 
+  karossaOfficerList, 
+  pangaleOfficerList, 
+  tobadakOfficerList, 
+  topoyoOfficerList 
+} from "@/lib/definitions";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -130,7 +148,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
 
         if (isEditMode && initialData?.id) {
             const serviceDocRef = doc(firestore, 'healthcareServices', initialData.id);
-            await updateDoc(serviceDocRef, serviceData);
+            updateDoc(serviceDocRef, serviceData);
             toast({
               title: "Sukses",
               description: "Data pelayanan berhasil diperbarui!",
@@ -141,11 +159,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
             const servicesCollection = collection(firestore, 'healthcareServices');
             const newDocRef = await addDoc(servicesCollection, serviceData);
             
-            // Store new ID in localStorage
-            const newEntries = JSON.parse(localStorage.getItem('newEntries') || '[]');
-            newEntries.push({ id: newDocRef.id, timestamp: Date.now() });
-            localStorage.setItem('newEntries', JSON.stringify(newEntries));
-
             toast({
                 title: "Sukses",
                 description: "Data pelayanan berhasil disimpan!",
@@ -154,7 +167,6 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
             router.refresh();
         }
       } catch (error: any) {
-        console.error("Submit error:", error);
         toast({
           variant: "destructive",
           title: "Gagal Menyimpan",
@@ -351,7 +363,7 @@ export function ServiceForm({ initialData }: { initialData?: HealthcareService }
                         name="livestockType"
                         render={({ field }) => (
                         <FormItem>
-                            <FormLabel>jenis pakan hijauan</FormLabel>
+                            <FormLabel>Lahan Pakan Hijauan</FormLabel>
                             {showManualLivestockType ? (
                               <FormControl>
                                 <Input 
